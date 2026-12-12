@@ -184,6 +184,13 @@ def get_device_info_fastboot(device_id: str | None) -> DeviceInfo:
     if model is None:
         raise ValueError('Failed to determine device model')
 
+    os_version = vars.get('softwareVersion')
+    fingerprint = vars.get('ro.build.fingerprint')
+    if os_version is None and fingerprint is not None:
+        pieces = fingerprint.split('/')
+        if len(pieces) >= 4:
+            os_version = pieces[3]
+
     modem_version = vars.get('version-baseband')
     if modem_version is not None and ' ' in modem_version:
         modem_version = modem_version.split(' ')[1]
@@ -194,10 +201,10 @@ def get_device_info_fastboot(device_id: str | None) -> DeviceInfo:
         # Software Fix never queries this.
         imei2=vars.get('imei2'),
         serial=vars.get('serialno'),
-        os_version=vars.get('softwareVersion'),
+        os_version=os_version,
         modem_version=modem_version,
         blur_version=vars.get('ro.build.version.full'),
-        fingerprint=vars.get('ro.build.fingerprint'),
+        fingerprint=fingerprint,
         carrier=vars.get('ro.carrier'),
         # Software Fix does this. It's inconsistent with the value obtained from
         # adb.
