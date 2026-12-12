@@ -184,6 +184,10 @@ def get_device_info_fastboot(device_id: str | None) -> DeviceInfo:
     if model is None:
         raise ValueError('Failed to determine device model')
 
+    modem_version = vars.get('version-baseband')
+    if modem_version is not None and ' ' in modem_version:
+        modem_version = modem_version.split(' ')[1]
+
     return DeviceInfo(
         model=model,
         imei=vars.get('imei'),
@@ -191,7 +195,7 @@ def get_device_info_fastboot(device_id: str | None) -> DeviceInfo:
         imei2=vars.get('imei2'),
         serial=vars.get('serialno'),
         os_version=vars.get('softwareVersion'),
-        modem_version=vars.get('version-baseband'),
+        modem_version=modem_version,
         blur_version=vars.get('ro.build.version.full'),
         fingerprint=vars.get('ro.build.fingerprint'),
         carrier=vars.get('ro.carrier'),
